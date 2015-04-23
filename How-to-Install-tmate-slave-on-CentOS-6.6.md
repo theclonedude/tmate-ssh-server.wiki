@@ -91,7 +91,7 @@ touch /var/log/tmate-slave.{log,err}
 chown tmate-slave /var/log/tmate-slave.{log,err}
 ```
 
-Setup daemon
+Setup daemon init script
 ```
 cat << 'EOF' > /etc/init.d/tmate-slave
 #!/bin/sh
@@ -201,17 +201,19 @@ esac
 
 exit 0
 EOF
+chmod +x /etc/init.d/tmate-slave
+```
+
+Setup daemon config
+```
 
 cat << 'EOF' > /etc/default/tmate-slave
-export APP_ARG_PORT="8080"
-export APP_ARG_HOST="192.168.100.51"
+export APP_ARG_PORT=""
+export APP_ARG_HOST=""
 EOF
-
-
-chmod +x /etc/init.d/tmate-slave
-
-
 ```
+
+
 
 ###3- Starting tmate-slave
 
