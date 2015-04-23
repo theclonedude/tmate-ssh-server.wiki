@@ -53,7 +53,7 @@ ln -s /usr/local/lib/libevent-2.0.so.5 /usr/lib64/libevent-2.0.so.5
 
 ###2- Installing tmate-slave
 
-Now download tmate-slave
+Install tmate-slave
 
 ```
 git clone https://github.com/nviennot/tmate-slave.git
@@ -63,6 +63,13 @@ cd tmate-slave/
 make && \
 make install
 ```
+Setup kernel capabilities so tmate-slave can be run by an uprivileged user:
+```
+setcap CAP_SETUID,CAP_SYS_ADMIN,CAP_SYS_CHROOT,CAP_SETGID=+ep /usr/local/bin/tmate-slave
+
+cap_sys_chroot+ep
+```
+
 ###2- Configure tmate-slave
 
 setup tmate-slave user
@@ -70,26 +77,23 @@ setup tmate-slave user
 ```
 useradd tmate-slave
 ```
-setup tmate-slave config
 
-setup conf dir
-```
-mkdir /etc/tmate-slave
-```
 setup keys
 
 ```
 ./create_keys.sh 
-install -D -m 0700 -o tmate-slave -g root keys/* /etc/tmate-slave/keys
-chmod 0700 keys
-
-Setup daemon
+install -d -m 0700 -o tmate-slave -g root keys/* /etc/tmate-slave/keys
+mv keys/* /etc/tmate-slave/keys
+sudo chown -R tmate-slave /etc/tmate-slave
+```
+Setup log files
 ```
 touch /var/log/tmate-slave.{log,err}
 chown tmate-slave /var/log/tmate-slave.{log,err}
+```
 
-setcap CAP_SYS_ADMIN=ep /usr/local/bin/tmate-slave
-
+Setup daemon
+```
 cat << 'EOF' > /etc/init.d/tmate-slave
 #!/bin/sh
 ### BEGIN INIT INFO
@@ -103,7 +107,8 @@ cat << 'EOF' > /etc/init.d/tmate-slave
 dir="/etc/tmate-slave"
 user="tmate-slave"
 cmd="/usr/local/bin/tmate-slave"
-args="-k /etc/tmate-slave/keys -p 2222"
+port="8080"
+args="-k /etc/tmate-slave/keys"
 
 name=`basename $0`
 pid_file="/var/run/$name.pid"
@@ -125,7 +130,7 @@ case "$1" in
     else
         echo "Starting $name"
         cd "$dir"
-        su - "$user" -c "$cmd $args" >> "$stdout_log" 2>> "$stderr_log" &
+        su - "$user" -c "$cmd -p $port $args" >> "$stdout_log" 2>> "$stderr_log" &
         echo $! > "$pid_file"
         if ! is_running; then
             echo "Unable to start, see $stdout_log and $stderr_log"
