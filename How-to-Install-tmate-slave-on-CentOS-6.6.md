@@ -94,10 +94,109 @@ mkdir /etc/tmate-slave
 install -D -m 0700 -o tmate-slave -g root keys/* /etc/tmate-slave/keys
 chmod 0700 keys
 
-touch /var/log/tmate.log
-chown tmate-slave /var/log/tmate.log
+touch /var/log/tmate-slave.{log,err}
+chown tmate-slave /var/log/tmate-slave.{log,err}
 
 setcap CAP_SYS_ADMIN=ep /usr/local/bin/tmate-slave
+
+cat << 'EOF' > /etc/init.d/tmate-slave
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Start daemon at boot time
+# Description:       Enable service provided by daemon.
+### END INIT INFO
+
+dir="/etc/tmate-slave"
+user="tmate-slave"
+cmd="/usr/local/bin/tmate-slave"
+args="-k /etc/tmate-slave/keys -p 2222"
+
+name=`basename $0`
+pid_file="/var/run/$name.pid"
+stdout_log="/var/log/$name.log"
+stderr_log="/var/log/$name.err"
+
+get_pid() {
+    cat "$pid_file"
+}
+
+is_running() {
+    [ -f "$pid_file" ] && ps `get_pid` > /dev/null 2>&1
+}
+
+case "$1" in
+    start)
+    if is_running; then
+        echo "Already started"
+    else
+        echo "Starting $name"
+        cd "$dir"
+        su - "$user" -c "$cmd $args" >> "$stdout_log" 2>> "$stderr_log" &
+        echo $! > "$pid_file"
+        if ! is_running; then
+            echo "Unable to start, see $stdout_log and $stderr_log"
+            exit 1
+        fi
+    fi
+    ;;
+    stop)
+    if is_running; then
+        echo -n "Stopping $name.."
+        kill `get_pid`
+        for i in {1..10}
+        do
+            if ! is_running; then
+                break
+            fi
+
+            echo -n "."
+            sleep 1
+        done
+        echo
+
+        if is_running; then
+            echo "Not stopped; may still be shutting down or shutdown may have failed"
+            exit 1
+        else
+            echo "Stopped"
+            if [ -f "$pid_file" ]; then
+                rm "$pid_file"
+            fi
+        fi
+    else
+        echo "Not running"
+    fi
+    ;;
+    restart)
+    $0 stop
+    if is_running; then
+        echo "Unable to stop, will not attempt to start"
+        exit 1
+    fi
+    $0 start
+    ;;
+    status)
+    if is_running; then
+        echo "Running"
+    else
+        echo "Stopped"
+        exit 1
+    fi
+    ;;
+    *)
+    echo "Usage: $0 {start|stop|restart|status}"
+    exit 1
+    ;;
+esac
+
+exit 0
+EOF
+
+chmod +x /etc/init.d/tmate-slave
+
 ```
 
 ###3- Starting tmate-slave
@@ -106,7 +205,7 @@ setcap CAP_SYS_ADMIN=ep /usr/local/bin/tmate-slave
 If SSH is running, select another port and start tmate
 
 ```
-sudo -u tmate-slave /usr/local/bin/tmate-slave -k /etc/tmate-slave/keys -l /var/log/tmate.log -p 2222 &
+sudo service tmate-slave start
 ```
 
 ###4- Configuring the client to use your server
