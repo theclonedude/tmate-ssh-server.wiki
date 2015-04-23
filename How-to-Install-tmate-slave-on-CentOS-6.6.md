@@ -103,11 +103,23 @@ cat << 'EOF' > /etc/init.d/tmate-slave
 # Description:       Enable service provided by daemon.
 ### END INIT INFO
 
-dir="/etc/tmate-slave"
-user="tmate-slave"
-cmd="/usr/local/bin/tmate-slave"
-port="8080"
-args="-k /etc/tmate-slave/keys"
+APP_NAME=tmate-slave
+APP_CONF_DIR="/"
+APP_USER="$APP_NAME"
+APP_CMD="/usr/local/bin/$APP_NAME"
+APP_ARG_PORT="22"
+APP_ARG_HOST=""
+APP_ARG_KEYSDIR="/etc/tmate-slave/keys"
+
+
+if [ -r /etc/default/$APP_NAME ]; then
+  . /etc/default/$APP_NAME 
+fi
+
+APP_ARGS="-k $APP_ARG_KEYSDIR -p $APP_ARG_PORT "
+
+[ -z $APP_ARG_HOST ] || APP_ARGS="$APP_ARGS -h $APP_ARG_HOST"
+
 
 name=`basename $0`
 pid_file="/var/run/$name.pid"
@@ -128,8 +140,8 @@ case "$1" in
         echo "Already started"
     else
         echo "Starting $name"
-        cd "$dir"
-        su - "$user" -c "$cmd -p $port $args" >> "$stdout_log" 2>> "$stderr_log" &
+        cd "$APP_CONF_DIR"
+        su - "$APP_USER" -c "$APP_CMD $APP_ARGS" >> "$stdout_log" 2>> "$stderr_log" &
         echo $! > "$pid_file"
         if ! is_running; then
             echo "Unable to start, see $stdout_log and $stderr_log"
@@ -190,7 +202,14 @@ esac
 exit 0
 EOF
 
+cat << 'EOF' > /etc/default/tmate-slave
+export APP_ARG_PORT="8080"
+export APP_ARG_HOST="192.168.100.51"
+EOF
+
+
 chmod +x /etc/init.d/tmate-slave
+
 
 ```
 
