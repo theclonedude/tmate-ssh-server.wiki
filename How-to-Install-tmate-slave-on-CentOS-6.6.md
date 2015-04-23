@@ -96,10 +96,9 @@ chmod 0700 keys
 
 touch /var/log/tmate.log
 chown tmate-slave /var/log/tmate.log
-```
 
-# set capabilities for spawning namespaces
 setcap CAP_SYS_ADMIN=ep /usr/local/bin/tmate-slave
+```
 
 ###3- Starting tmate-slave
 
