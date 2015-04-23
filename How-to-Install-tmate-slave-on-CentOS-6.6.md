@@ -67,7 +67,6 @@ Setup kernel capabilities so tmate-slave can be run by an uprivileged user:
 ```
 setcap CAP_SETUID,CAP_SYS_ADMIN,CAP_SYS_CHROOT,CAP_SETGID=+ep /usr/local/bin/tmate-slave
 
-cap_sys_chroot+ep
 ```
 
 ###2- Configure tmate-slave
