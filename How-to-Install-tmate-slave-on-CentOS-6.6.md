@@ -3,13 +3,13 @@
 Use group install for development tools. It will install all the following pakcages for you: `autoconf automake binutils bison flex gcc gcc-c++ gettext libtool make patch pkgconfig redhat-rpm-config rpm-build rpm-sign`
 
 ```
-# yum groupinstall 'Development Tools'
+# yum groupinstall -y 'Development Tools'
 ```
 
 Then install other required packages for tmate
 
 ```
-# yum install git kernel-devel zlib-devel openssl-devel ncurses-devel cmake ruby libssh-devel wget
+# yum install -y git kernel-devel zlib-devel openssl-devel ncurses-devel cmake ruby libssh-devel wget
 ```
 
 Check if libevent is installed and the version. We need libevent2
@@ -25,7 +25,7 @@ libevent-1.4.13-4.el6.x86_64
 If the version is older, remove it
 
 ```
-yum remove libevent libevent-devel libevent-headers
+yum remove -y libevent libevent-devel libevent-headers
 ```
 
 Download libevent2
@@ -42,6 +42,7 @@ Compile it and install
 ./configure && \
 make && \
 make install
+cd ..
 ```
 
 Create a symbolic link if you are on a 64-bit server
@@ -56,23 +57,7 @@ Now download tmate-slave
 
 ```
 git clone https://github.com/nviennot/tmate-slave.git
-```
-
-Change into the new directory and create the SSH keys
-
-```
 cd tmate-slave/
-```
-
-Save the 3x keys (dsa, rsa and ecdsa)
-
-```
-The key fingerprint is:
-```
-
-Install tmate-slave
-
-```
 ./autogen.sh && \
 ./configure && \
 make && \
@@ -87,13 +72,19 @@ useradd tmate-slave
 ```
 setup tmate-slave config
 
+setup conf dir
 ```
 mkdir /etc/tmate-slave
+```
+setup keys
 
+```
 ./create_keys.sh 
 install -D -m 0700 -o tmate-slave -g root keys/* /etc/tmate-slave/keys
 chmod 0700 keys
 
+Setup daemon
+```
 touch /var/log/tmate-slave.{log,err}
 chown tmate-slave /var/log/tmate-slave.{log,err}
 
