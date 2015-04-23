@@ -9,7 +9,7 @@ Use group install for development tools. It will install all the following pakca
 Then install other required packages for tmate
 
 ```
-# yum install git kernel-devel zlib-devel openssl-devel ncurses-devel cmake ruby libssh-devel
+# yum install git kernel-devel zlib-devel openssl-devel ncurses-devel cmake ruby libssh-devel wget
 ```
 
 Check if libevent is installed and the version. We need libevent2
@@ -39,8 +39,8 @@ cd libevent-2.0.21-stable
 Compile it and install
 
 ```
-./configure
-make
+./configure && \
+make && \
 make install
 ```
 
@@ -55,21 +55,13 @@ ln -s /usr/local/lib/libevent-2.0.so.5 /usr/lib64/libevent-2.0.so.5
 Now download tmate-slave
 
 ```
-# git clone https://github.com/nviennot/tmate-slave.git
-Initialized empty Git repository in /root/Downloads/tmate-slave/.git/
-remote: Counting objects: 23464, done.
-remote: Total 23464 (delta 0), reused 0 (delta 0)
-Receiving objects: 100% (23464/23464), 18.50 MiB | 17.14 MiB/s, done.
-Resolving deltas: 100% (13397/13397), done.
+git clone https://github.com/nviennot/tmate-slave.git
 ```
 
 Change into the new directory and create the SSH keys
 
 ```
-# cd tmate-slave/ $$ ./create_keys.sh 
-Generating public/private dsa key pair.
-Your identification has been saved in keys/ssh_host_dsa_key.
-Your public key has been saved in keys/ssh_host_dsa_key.pub.
+cd tmate-slave/
 ```
 
 Save the 3x keys (dsa, rsa and ecdsa)
@@ -81,23 +73,41 @@ The key fingerprint is:
 Install tmate-slave
 
 ```
-# ./autogen.sh
-# ./configure
-# make
+./autogen.sh && \
+./configure && \
+make && \
+make install
 ```
+###2- Configure tmate-slave
+
+setup tmate-slave user
+
+```
+useradd tmate-slave
+```
+setup tmate-slave config
+
+```
+mkdir /etc/tmate-slave
+
+./create_keys.sh 
+install -D -m 0700 -o tmate-slave -g root keys/* /etc/tmate-slave/keys
+chmod 0700 keys
+
+touch /var/log/tmate.log
+chown tmate-slave /var/log/tmate.log
+```
+
+# set capabilities for spawning namespaces
+setcap CAP_SYS_ADMIN=ep /usr/local/bin/tmate-slave
 
 ###3- Starting tmate-slave
 
-Move your tmate folder if you want. I have mine under `$HOME/bin`
-
-```
-[root@localhost bin]# mv ../Downloads/tmate-slave/keys/ .
-```
 
 If SSH is running, select another port and start tmate
 
 ```
-# ./tmate-slave -k keys -l ../var/log/tmate.log -p 224 &
+sudo -u tmate-slave /usr/local/bin/tmate-slave -k /etc/tmate-slave/keys -l /var/log/tmate.log -p 2222 &
 ```
 
 ###4- Configuring the client to use your server
