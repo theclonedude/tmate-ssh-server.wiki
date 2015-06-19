@@ -1,4 +1,4 @@
-###1- Install required packages for tmate and for compiling
+### 1- Install required packages for tmate and for compiling
 
 Use group install for development tools. It will install all the following pakcages for you: `autoconf automake binutils bison flex gcc gcc-c++ gettext libtool make patch pkgconfig redhat-rpm-config rpm-build rpm-sign`
 
@@ -51,7 +51,7 @@ Create a symbolic link if you are on a 64-bit server
 ln -s /usr/local/lib/libevent-2.0.so.5 /usr/lib64/libevent-2.0.so.5
 ```
 
-###2- Installing tmate-slave
+### 2- Installing tmate-slave
 
 Install tmate-slave
 
@@ -69,7 +69,7 @@ setcap CAP_SETUID,CAP_SYS_ADMIN,CAP_SYS_CHROOT,CAP_SETGID=+ep /usr/local/bin/tma
 
 ```
 
-###2- Configure tmate-slave
+### 3- Configure tmate-slave
 
 setup tmate-slave user
 
@@ -215,7 +215,7 @@ EOF
 
 
 
-###3- Starting tmate-slave
+### 4- Starting tmate-slave
 
 
 If SSH is running, select another port and start tmate
@@ -224,7 +224,7 @@ If SSH is running, select another port and start tmate
 sudo service tmate-slave start
 ```
 
-###4- Configuring the client to use your server
+### 5- Configuring the client to use your server
 
 Create `$HOME/.tmate.conf` with the following
 
