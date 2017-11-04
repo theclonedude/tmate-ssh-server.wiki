@@ -81,7 +81,7 @@ setup keys
 
 ```
 ./create_keys.sh 
-install -d -m 0700 -o tmate-slave -g root keys/* /etc/tmate-slave/keys
+install -d -m 0700 -o tmate-slave -g root /etc/tmate-slave/keys keys
 mv keys/* /etc/tmate-slave/keys
 sudo chown -R tmate-slave /etc/tmate-slave
 ```
